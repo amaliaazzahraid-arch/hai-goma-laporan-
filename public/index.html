@@ -227,6 +227,6 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset.w)t.value=n
  if(t.dataset.f){const r=S.reports.find(x=>x.id==t.dataset.id);if(r){const nr={...r,[t.dataset.f]:["pemasukan","total"].includes(t.dataset.f)?num(t.value):["waPasien","waTerapis"].includes(t.dataset.f)?nw(t.value):t.value};if(t.dataset.f==="status"&&nr.status==="Jalan"&&r.status!=="Jalan")nr.tsJalan=nowTs();put("reports",nr)}}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lp")$("lg").click();if(e.key==="Enter"&&e.target.id==="tp")$("tl").click()});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="qa"){qA=t.value;renderAdmTable();mob()}if(t.id==="qf"){qF=t.value;const y=scrollY;renderFin();const n=$("qf");n.focus();n.setSelectionRange(n.value.length,n.value.length);scrollTo(0,y);mob()}});
-if(FINPAGE){document.title="HAI GOMA - Keuangan";$("nav").style.display="none";document.querySelector("header small").firstChild.textContent="Keuangan "}else{document.querySelector('nav button[data-t="fin"]').remove()}
+if(FINPAGE){document.title="HAI GOMA - Keuangan";$("nav").style.display="none";document.querySelector("header small").firstChild.textContent="Keuangan "}
 buildForm();init();setInterval(()=>{if(tab==="dash")render();if(tab==="adm")$("arem").innerHTML=remUI()},60000);
 </script></body></html>
