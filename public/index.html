@@ -103,13 +103,13 @@ function makeDb(){return{collection:c=>({doc:id=>({
  delete:async()=>{await api("POST","/api/del",{col:c,id});S[c]=S[c].filter(x=>x.id!=id);render()}})})}}
 let syncPend=false;
 async function pull(since){const bg=since===undefined;let c=since??Math.max(0,cur-5000),ch=false;
- for(let n=0;n<300;n++){const j=await api("GET","/api/sync?since="+c);
+ for(let n=0;n<300;n++){const j=await api("GET","/api/sync?since="+c);let last=c;
   for(const x of j.rows){const a=S[x.col];if(!a)continue;const i=a.findIndex(z=>z.id==x.id);
    if(x.deleted){if(i>=0){a.splice(i,1);ch=true}}else{const o={...JSON.parse(x.data),id:x.id};if(i<0){a.push(o);ch=true}else if(sj(a[i])!==sj(o)){a[i]=o;ch=true}}
-   if(x.updated_at>cur)cur=x.updated_at}
-  if(!j.more||cur<=c)break;c=cur}
+   if(x.updated_at>last)last=x.updated_at;if(x.updated_at>cur)cur=x.updated_at}
+  if(!j.more||last<=c)break;c=last}
  if(ch||syncPend){const ae=document.activeElement;if(bg&&ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))syncPend=true;else{syncPend=false;const y=scrollY;render();scrollTo(0,y)}}}
-async function startSync(){$("lgn").classList.add("hide");S.reports=[];S.exp=[];S.inc=[];cur=0;db=makeDb();$("st").textContent="· tersimpan di cloud (data tim) · v7";
+async function startSync(){$("lgn").classList.add("hide");S.reports=[];S.exp=[];S.inc=[];cur=0;db=makeDb();$("st").textContent="· tersimpan di cloud (data tim) · v8";
  try{await pull(0)}catch(e){}render();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)pull().catch(()=>{})},6000);
  if(!vis){vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&db)pull().catch(()=>{})})}}
 async function init(){render();try{const m=await api("GET","/api/me");if(FINPAGE){if(m.finance){unlocked=true;startSync()}else showLogin()}else if(m.team){unlocked=false;startSync()}else showLogin()}catch(e){showLogin()}}
