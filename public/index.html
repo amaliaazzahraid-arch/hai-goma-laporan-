@@ -161,6 +161,35 @@ body:has(main.wide) header{padding-left:12px;padding-right:12px}
  .abs-request-controls{flex-direction:column}
  .abs-att-row button{margin-left:auto}
 }
+
+/* Absensi Admin: larger, easier touch targets and a single attendance bar */
+.abs-day{min-height:112px!important;padding:8px!important;cursor:pointer;touch-action:manipulation}
+.abs-chip-btn{width:100%;min-height:27px;text-align:left;border:0;cursor:pointer;font:inherit;font-size:11px!important;line-height:1.25!important;padding:5px 8px!important;margin-top:4px!important;border-radius:6px!important;display:block}
+.abs-chip-btn:focus-visible,.abs-att-toggle:focus-visible,.abs-action button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.abs-chip-btn:hover{filter:brightness(.94);transform:translateY(-1px)}
+.abs-selected-card{margin-top:12px}
+.abs-attendance-bar{margin-top:12px;border:1px solid rgba(196,145,88,.55)}
+.abs-att-bar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.abs-att-bar-head small{display:block;color:var(--mut);margin-top:4px}
+.abs-att-summary{border-radius:20px;padding:6px 11px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:700}
+.abs-att-bar-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.abs-att-bar-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-width:0}
+.abs-att-bar-item.off{border-color:#d66b6b;background:rgba(190,65,65,.09)}
+.abs-att-bar-item.done{border-color:#4b9b70;background:rgba(60,150,100,.08)}
+.abs-att-bar-name b{font-size:14px}.abs-att-bar-name small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.abs-att-toggle{grid-column:1/-1;width:100%;min-height:40px;font-weight:700}
+.abs-att-toggle.danger{border-color:#c65b5b;color:#d86b6b}
+.abs-att-toggle:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:720px){
+ .abs-day{min-height:100px!important;padding:5px 4px!important}
+ .abs-chip-btn{min-height:25px;font-size:9px!important;padding:4px!important}
+ .abs-att-bar-items{grid-template-columns:1fr;gap:8px}
+ .abs-att-bar-item{grid-template-columns:1fr auto}
+ .abs-att-toggle{grid-column:1/-1;min-height:44px}
+ .abs-request-controls{display:grid;grid-template-columns:1fr 1fr}
+ .abs-request-controls select{grid-column:1/-1;width:100%}
+ .abs-request-controls button{min-height:42px}
+}
 </style></head><body>
 <div id="lgn" class="hide"><div class="card" style="width:min(340px,92vw);margin:0"><h3>🔒 HAI GOMA</h3><label>Password tim</label><input id="tp" type="password" autocomplete="current-password"><p><button class="btn" id="tl">Masuk</button> <span id="te" style="color:var(--red)"></span></p></div></div>
 <header><h1>HAI GOMA</h1><small>Laporan Admin &amp; Keuangan <span id="st"></span></small>
@@ -303,6 +332,35 @@ function seeMore(){const w=window.open("","_blank");if(!w){alert("Pop-up dibloki
  .abs-request-actions{width:100%}
  .abs-request-controls{flex-direction:column}
  .abs-att-row button{margin-left:auto}
+}
+
+/* Absensi Admin: larger, easier touch targets and a single attendance bar */
+.abs-day{min-height:112px!important;padding:8px!important;cursor:pointer;touch-action:manipulation}
+.abs-chip-btn{width:100%;min-height:27px;text-align:left;border:0;cursor:pointer;font:inherit;font-size:11px!important;line-height:1.25!important;padding:5px 8px!important;margin-top:4px!important;border-radius:6px!important;display:block}
+.abs-chip-btn:focus-visible,.abs-att-toggle:focus-visible,.abs-action button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.abs-chip-btn:hover{filter:brightness(.94);transform:translateY(-1px)}
+.abs-selected-card{margin-top:12px}
+.abs-attendance-bar{margin-top:12px;border:1px solid rgba(196,145,88,.55)}
+.abs-att-bar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.abs-att-bar-head small{display:block;color:var(--mut);margin-top:4px}
+.abs-att-summary{border-radius:20px;padding:6px 11px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:700}
+.abs-att-bar-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.abs-att-bar-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-width:0}
+.abs-att-bar-item.off{border-color:#d66b6b;background:rgba(190,65,65,.09)}
+.abs-att-bar-item.done{border-color:#4b9b70;background:rgba(60,150,100,.08)}
+.abs-att-bar-name b{font-size:14px}.abs-att-bar-name small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.abs-att-toggle{grid-column:1/-1;width:100%;min-height:40px;font-weight:700}
+.abs-att-toggle.danger{border-color:#c65b5b;color:#d86b6b}
+.abs-att-toggle:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:720px){
+ .abs-day{min-height:100px!important;padding:5px 4px!important}
+ .abs-chip-btn{min-height:25px;font-size:9px!important;padding:4px!important}
+ .abs-att-bar-items{grid-template-columns:1fr;gap:8px}
+ .abs-att-bar-item{grid-template-columns:1fr auto}
+ .abs-att-toggle{grid-column:1/-1;min-height:44px}
+ .abs-request-controls{display:grid;grid-template-columns:1fr 1fr}
+ .abs-request-controls select{grid-column:1/-1;width:100%}
+ .abs-request-controls button{min-height:42px}
 }
 </style></head><body><div class="c"><h1>👩‍⚕️ Terapis paling sering ambil order</h1><small>${esc(SMP)} · ${SM.length} terapis</small><div style="margin-top:12px">${rows}</div></div></body></html>`);w.document.close()}
 async function api(m,u,b){const r=await fetch(u,{method:m,headers:b?{"content-type":"application/json"}:{},body:b?JSON.stringify(b):undefined,credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}
@@ -462,32 +520,45 @@ const absOffCount=(a,m,y)=>S.schedules.filter(x=>x.admin===a&&(x.status==="Libur
 const absOffOn=(d,a)=>{const x=absSch(d,a);return !!x&&(x.status==="Libur"||(x.status==="Menunggu Pembatalan"&&x.previousStatus==="Libur"))};
 const absPending=()=>[];
 const absWorking=(d)=>ABS_ADMINS.filter(a=>!absOffOn(d,a));
+function absLocalUpsert(col,o){const arr=S[col],i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o;}
 function absDateLabel(k){const d=new Date(k+"T00:00:00");return `${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`}
 async function absRequestOff(d,a){
  if(!d||!ABS_ADMINS.includes(a))return;
  const old=absSch(d,a),id=absId(d,a);
  if(old&&old.status==="Libur"){
   if(!confirm(`Hapus status libur ${a} pada ${d} dan kembalikan menjadi bertugas?`))return;
-  await put("schedules",{...old,status:"Bertugas",removedAt:nowTs(),updatedAt:nowTs()});
+  const updated={...old,status:"Bertugas",removedAt:nowTs(),updatedAt:nowTs()};
+  const ok=await put("schedules",updated);if(ok===false)return;absLocalUpsert("schedules",updated);
   alert(`Status libur ${a} tanggal ${d} sudah dihapus. Admin kembali bertugas.`);
   renderAbs();return;
  }
  if(old&&old.status==="Menunggu ACC"){
-  await put("schedules",{...old,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()});
+  const updated={...old,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()};
+  const ok=await put("schedules",updated);if(ok===false)return;absLocalUpsert("schedules",updated);
   alert(`Libur ${a} tanggal ${d} langsung diaktifkan.`);
   renderAbs();return;
  }
  if(a!=="Ainun"&&absOffCount(a,+d.slice(5,7)-1,+d.slice(0,4))>=5){alert(`${a} sudah mencapai maksimal 5 hari libur bulan ini.`);return}
- await put("schedules",{id,date:d,admin:a,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()});
+ const updated={id,date:d,admin:a,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()};
+ const ok=await put("schedules",updated);if(ok===false)return;absLocalUpsert("schedules",updated);
  alert(`${a} ditandai libur pada ${d}. Admin lain otomatis menjadi petugas.`);
  renderAbs();
 }
 async function absCancelPending(d,a){return absRequestOff(d,a)}
-async function absMarkIn(a){
- const d=today(),old=absAtt(d,a);
- if(absOffOn(d,a)){alert(`${a} sedang libur dan tidak dapat absen sebagai admin bertugas.`);return}
- if(old){alert(`${a} sudah melakukan absensi masuk hari ini pada ${old.time.slice(11,16)}.`);return}
- await put("attendance",{id:absId(d,a),date:d,admin:a,time:nowTs(),status:"Masuk"});
+async function absMarkIn(a,d=today()){
+ const old=absAtt(d,a);
+ if(absOffOn(d,a)){
+  alert(`${a} berstatus libur pada ${d}. Hapus status libur terlebih dahulu jika ingin mencatat masuk.`);return;
+ }
+ if(old){
+  if(!confirm(`Absensi ${a} pada ${d} sudah tercatat pukul ${String(old.time||"").slice(11,16)}. Hapus/tarik kembali status masuk?`))return;
+  await del("attendance",old.id);
+  S.attendance=S.attendance.filter(x=>x.id!==old.id);
+  renderAbs();return;
+ }
+ const record={id:absId(d,a),date:d,admin:a,time:nowTs(),status:"Masuk"};
+ const ok=await put("attendance",record);
+ if(ok!==false){absLocalUpsert("attendance",record);renderAbs();}
 }
 function renderAbs(){
  const el=$("abs");if(!el)return;
@@ -500,7 +571,7 @@ function renderAbs(){
   const att=S.attendance.filter(x=>x.date===k);
   cells+=`<div class="day abs-day ${k===today()?"today":""} ${k===absSel?"selected":""} ${off.length?"has-off":""}" data-adate="${k}" role="button" tabindex="0" title="Klik untuk memilih tanggal ${k}">
    <span class="daynum">${d}</span>
-   ${ABS_ADMINS.map(a=>off.includes(a)?`<span class="abs-chip abs-off">${a} · LIBUR</span>`:`<span class="abs-chip abs-work">${a} · Bertugas</span>`).join("")}
+   ${ABS_ADMINS.map(a=>off.includes(a)?`<button type="button" class="abs-chip abs-off abs-chip-btn" data-abs-day-admin="${k}" data-abs-admin="${a}" title="Klik untuk mengubah status ${a}">${a} · LIBUR</button>`:`<button type="button" class="abs-chip abs-work abs-chip-btn" data-abs-day-admin="${k}" data-abs-admin="${a}" title="Klik untuk menandai ${a} libur">${a} · Bertugas</button>`).join("")}
    ${att.length?`<span class="abs-chip abs-done">✓ ${att.map(x=>esc(x.admin)).join(", ")} masuk</span>`:""}
   </div>`;
  }
@@ -512,7 +583,7 @@ function renderAbs(){
  const requestRows=pending.length?pending.map(r=>{const cancel=r.status==="Menunggu Pembatalan";return `<div class="abs-request-row"><div><b>${esc(r.admin)}</b><small>${esc(absDateLabel(r.date))}</small><span class="abs-pending-pill">${cancel?"Menunggu ACC pembatalan":"Menunggu ACC libur"}</span></div><div class="abs-request-actions"><button class="btn s" data-abs-approve="${esc(r.id)}">${cancel?"✓ ACC kembali bertugas":"✓ ACC libur"}</button><button class="btn s danger" data-abs-reject="${esc(r.id)}">${cancel?"Tolak pembatalan":"Tolak libur"}</button></div></div>`}).join(""):'<div class="abs-note">Tidak ada pengajuan atau pembatalan libur yang menunggu persetujuan.</div>';
  const attendanceRows=ABS_ADMINS.map(a=>{
   const off=absOffOn(today(),a),att=absAtt(today(),a);
-  return `<div class="abs-att-row"><div><b>${esc(a)}</b><small>${off?"Libur disetujui":att?`Masuk pukul ${esc(att.time.slice(11,16))}`:"Belum absen masuk"}</small></div><span class="abs-att-status ${off?"off":att?"done":"waiting"}">${off?"LIBUR":att?"✓ MASUK":"BELUM MASUK"}</span><button class="btn s" data-abs-check="${esc(a)}" ${off||att?"disabled":""}>${att?"Sudah absen":off?"Libur":"✓ Absen masuk"}</button></div>`;
+  return `<div class="abs-att-bar-item ${off?"off":att?"done":"waiting"}"><div class="abs-att-bar-name"><b>${esc(a)}</b><small>${off?"Sedang libur":att?`Masuk pukul ${esc(String(att.time||"").slice(11,16))}`:"Belum absen masuk"}</small></div><span class="abs-att-status ${off?"off":att?"done":"waiting"}">${off?"LIBUR":att?"✓ MASUK":"BELUM MASUK"}</span><button type="button" class="btn abs-att-toggle ${att?"danger":""}" data-abs-check="${esc(a)}" ${off?"disabled":""}>${att?"Batalkan absen":off?"Sedang libur":"✓ Absen masuk"}</button></div>`;
  }).join("");
  const selectedRows=ABS_ADMINS.map(a=>{
   const off=absOffOn(absSel,a),att=absAtt(absSel,a),req=absSch(absSel,a);
@@ -526,22 +597,19 @@ function renderAbs(){
   <div class="abs-cal" style="margin-top:12px">${cells}</div>
   <div class="abs-legend"><span><i style="background:#e3f2e8"></i>Bertugas</span><span><i style="background:#ef7777"></i>Libur disetujui</span><span><i style="background:#d9eee3"></i>Sudah absen</span></div>
  </div>
- <div class="grid g2">
-  <div class="card">
-   <h3>📌 Jadwal ${esc(absDateLabel(absSel))}</h3>
-   <div class="abs-detail-list">${selectedRows}</div>
-   <div class="abs-note" style="margin-top:12px">Admin yang libur ditandai merah. Admin lainnya otomatis menjadi admin bertugas pada tanggal tersebut.</div>
-   <div class="abs-request-form">
-    <label>Atur libur admin pada tanggal ini</label>
-    <div class="abs-request-controls"><select id="absRequestAdmin">${ABS_ADMINS.map(a=>`<option>${a}</option>`).join("")}</select><button class="btn" id="absRequest">Tandai Libur</button><button class="btn s danger" id="absCancelPending">Hapus Status Libur</button></div>
-    <small id="absActionHint">Pilih admin lalu klik tombol. Perubahan langsung berlaku dan tercatat dalam rekap tanggal libur.</small>
-   </div>
+ <div class="card abs-selected-card">
+  <h3>📌 Jadwal ${esc(absDateLabel(absSel))}</h3>
+  <div class="abs-detail-list">${selectedRows}</div>
+  <div class="abs-note" style="margin-top:12px">Klik langsung nama admin pada kalender untuk mengubah status Libur/Bertugas. Semua perubahan langsung tersimpan dan tercatat dalam rekap.</div>
+  <div class="abs-request-form">
+   <label>Ubah status admin pada tanggal terpilih</label>
+   <div class="abs-request-controls"><select id="absRequestAdmin">${ABS_ADMINS.map(a=>`<option>${a}</option>`).join("")}</select><button class="btn" id="absRequest">Tandai Libur</button><button class="btn s danger" id="absCancelPending">Kembalikan Bertugas</button></div>
+   <small id="absActionHint">Pilih admin lalu ubah statusnya. Tidak perlu persetujuan.</small>
   </div>
-  <div class="card">
-   <h3>☑️ Absensi Masuk Hari Ini</h3>
-   <div class="abs-note" style="margin-bottom:10px">${esc(absDateLabel(today()))} · ${todayWorking.length} admin bertugas</div>
-   <div class="abs-att-list">${attendanceRows}</div>
-  </div>
+ </div>
+ <div class="card abs-attendance-bar">
+  <div class="abs-att-bar-head"><div><h3 style="margin:0">☑️ Absensi Masuk Hari Ini</h3><small>${esc(absDateLabel(today()))} · ${todayWorking.length} admin bertugas</small></div><span class="abs-att-summary">${todayAtt.length}/${todayWorking.length} sudah masuk</span></div>
+  <div class="abs-att-bar-items">${attendanceRows}</div>
  </div>
  <div class="card"><h3>📋 Rekap Absensi Bulan ${BLN[m]} ${y}</h3>
   <div class="tw"><table><tr><th>Admin</th><th>Hari Bertugas</th><th>Hari Libur</th><th>Absensi Masuk</th><th>Kehadiran</th></tr>
@@ -552,12 +620,12 @@ function renderAbs(){
  </div>`;
  const chosen=$("absRequestAdmin")?.value||"Naya",chosenSch=absSch(absSel,chosen),action=$("absRequest"),cancel=$("absCancelPending"),hint=$("absActionHint");
  if(chosenSch&&chosenSch.status==="Libur"){
-  action.textContent="Tandai Libur";action.disabled=true;
-  cancel.disabled=false;cancel.textContent="Hapus Status Libur";
-  hint.textContent=`${chosen} sedang libur pada tanggal ini. Klik Hapus Status Libur jika ingin memindahkan libur ke tanggal lain.`;
+  action.textContent="Sudah Libur";action.disabled=true;
+  cancel.disabled=false;cancel.textContent="Kembalikan Bertugas";
+  hint.textContent=`${chosen} sedang libur. Klik Kembalikan Bertugas untuk mengubah statusnya.`;
  }else{
   action.textContent="Tandai Libur";action.disabled=false;
-  cancel.disabled=true;cancel.textContent="Hapus Status Libur";
+  cancel.disabled=true;cancel.textContent="Kembalikan Bertugas";
   hint.textContent=`${chosen} akan ditandai libur pada ${absSel}. Admin lainnya otomatis bertugas.`;
  }
 }
@@ -566,12 +634,13 @@ document.addEventListener("click",e=>{const t=e.target,a=t.dataset.a,id=t.datase
  if(t.dataset.t){if(t.dataset.t!==tab)hl=null;tab=t.dataset.t;render();return}
  if(a==="ck"){hl=id;perA.k="all";tab="adm";render();setTimeout(()=>{const e=document.querySelector('tr[data-r="'+CSS.escape(id)+'"]');e&&e.scrollIntoView({block:"center"})},50);return}
  if(t.dataset.d){calSel=t.dataset.d;renderCal();return}
+  const chip=t.closest&&t.closest("[data-abs-day-admin]");if(chip){absSel=chip.dataset.absDayAdmin;absRequestOff(absSel,chip.dataset.absAdmin);return}
   const ad=t.closest&&t.closest("[data-adate]");if(ad){absSel=ad.dataset.adate;renderAbs();return}
   if(t.id==="absRequest"){absRequestOff(absSel,$("absRequestAdmin").value);return}
   if(t.id==="absCancelPending"){absCancelPending(absSel,$("absRequestAdmin").value);return}
   if(t.dataset.absApprove){absApprove(t.dataset.absApprove);return}
   if(t.dataset.absReject){absReject(t.dataset.absReject);return}
-  if(t.dataset.absCheck){absMarkIn(t.dataset.absCheck);return}
+  const attBtn=t.closest&&t.closest("[data-abs-check]");if(attBtn){absMarkIn(attBtn.dataset.absCheck);return}
   if(t.id==="absPrev"){absM=new Date(absM.getFullYear(),absM.getMonth()-1,1);renderAbs();return}
   if(t.id==="absNext"){absM=new Date(absM.getFullYear(),absM.getMonth()+1,1);renderAbs();return}
   if(t.id==="absToday"){absM=new Date();absSel=today();renderAbs();return}
