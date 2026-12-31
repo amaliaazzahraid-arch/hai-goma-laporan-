@@ -201,7 +201,7 @@ body:has(main.wide) header{padding-left:12px;padding-right:12px}
  <p><button class="btn" id="save">Simpan</button> <button class="btn s" id="reset">Batal / Kosongkan</button></p></div>
  <div class="card"><div class="hd" style="margin-bottom:6px"><h3 style="font-size:15px">Data Laporan Admin</h3></div><div id="arem"></div><div id="aper"></div><div class="tw" id="atable"></div></div>
 </section>
-<section id="cal" class="hide"><div class="grid g2"><div class="card"><div class="row" style="justify-content:space-between"><button class="btn s" id="pm">◀</button><h3 id="mt" style="margin:0"></h3><button class="btn s" id="nm">▶</button></div><div class="cal" id="grid" style="margin-top:10px"></div><div class="cleg"><span><i style="background:var(--ok)"></i>Jalan</span><span><i style="background:#d98e04"></i>Belum</span><span><i style="background:var(--red)"></i>Cancel</span></div></div><div class="card"><h3 id="dt">Pilih tanggal</h3><div id="dl"></div></div></div></section>
+<section id="cal" class="hide"><div class="grid g2"><div class="card"><div class="row" style="justify-content:space-between"><button class="btn s" id="pm">◀</button><h3 id="mt" style="margin:0"></h3><button class="btn s" id="nm">▶</button></div><div class="cal" id="grid" style="margin-top:10px"></div><div class="cleg"><span><i style="background:#d98e04"></i>Belum</span></div></div><div class="card"><h3 id="dt">Pilih tanggal</h3><div id="dl"></div></div></div></section>
 <section id="fin" class="hide"></section>
 <section id="abs" class="hide"></section>
 </main><div id="iv" class="hide"><img id="ivi" alt="Bukti transfer" style="max-width:92vw;max-height:88vh;border-radius:8px"></div><div id="dm" class="hide"><div class="card" style="min-width:260px;text-align:center;margin:0"><h3>Yakin di hapus?</h3><p><button class="btn" data-a="yes">Ya</button> <button class="btn s" data-a="no">Tidak</button></p></div></div>
@@ -388,8 +388,8 @@ async function api(m,u,b){
 function showLogin(){clearInterval(timer);if(FINPAGE){unlocked=false;db=null;S.reports=[];S.exp=[];S.inc=[];renderFin();return}$("lgn").classList.remove("hide")}
 const sj=o=>JSON.stringify(Object.keys(o).filter(k=>k[0]!=="_").sort().map(k=>[k,o[k]]));
 function makeDb(){return{collection:c=>({doc:id=>({
- set:async o=>{await api("POST","/api/doc",{col:c,id,data:o});const l={...o,id},a=S[c],i=a.findIndex(x=>x.id==id);i<0?a.push(l):a[i]=l;render()},
- delete:async()=>{await api("POST","/api/del",{col:c,id});S[c]=S[c].filter(x=>x.id!=id);render()}})})}}
+ set:async o=>{await api("POST","/api/doc",{col:c,id,data:o});const l={...o,id},a=S[c],i=a.findIndex(x=>x.id==id);i<0?a.push(l):a[i]=l;persist();render()},
+ delete:async()=>{await api("POST","/api/del",{col:c,id});S[c]=S[c].filter(x=>x.id!=id);persist();render()}})})}}
 let syncPend=false;
 async function pull(since){
  const bg=since===undefined,base=since??Math.max(0,cur-60000);
@@ -406,6 +406,7 @@ async function pull(since){
   if(!j.more||!j.rows.length)break;
  }
  if(ch||syncPend){
+  persist();
   const ae=document.activeElement;
   if(bg&&ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))syncPend=true;
   else{syncPend=false;const y=scrollY;render();scrollTo(0,y)}
@@ -413,16 +414,16 @@ async function pull(since){
 }
 async function startSync(){
  $("lgn").classList.add("hide");
- const previous={reports:S.reports,exp:S.exp,inc:S.inc,attendance:S.attendance,schedules:S.schedules};
- S.reports=[];S.exp=[];S.inc=[];S.attendance=[];S.schedules=[];
+ // Keep cached records visible until Cloudflare has responded successfully.
+ // pull(0) merges server records and applies server tombstones.
  cur=0;db=makeDb();$("st").textContent="· menghubungkan ke cloud…";
  try{
   await pull(0);
+  persist();
   $("st").textContent="· tersimpan di Cloudflare D1 · sinkron aktif";
  }catch(e){
-  S.reports=previous.reports;S.exp=previous.exp;S.inc=previous.inc;S.attendance=previous.attendance;S.schedules=previous.schedules;
-  $("st").textContent="· koneksi cloud bermasalah · data server tidak dihapus";
-  alert("Belum berhasil mengambil data dari Cloudflare. Tampilan lokal sebelumnya dipertahankan. Periksa koneksi lalu muat ulang.\n\n"+(e.message||"Kesalahan koneksi"));
+  $("st").textContent="· koneksi cloud bermasalah · cache lokal dipertahankan";
+  alert("Cloudflare belum berhasil disinkronkan. Data lokal yang tersedia tetap ditampilkan. Jangan reset database atau menghapus data. Periksa koneksi dan binding D1.\n\n"+(e.message||"Kesalahan koneksi"));
  }
  render();clearInterval(timer);
  timer=setInterval(()=>{if(!document.hidden&&db)pull().catch(e=>{$("st").textContent="· sinkronisasi tertunda · "+(e.message||"cek koneksi")})},6000);
@@ -568,7 +569,7 @@ function renderAdm(){$("arem").innerHTML=remUI();$("aper").innerHTML=perUIA();re
 function renderAdmTable(){$("atable").innerHTML=`<table><tr><th>No</th><th>Tgl Invoice</th><th>Admin</th><th>Pasien</th><th>WA Pasien</th><th>Domisili</th><th>Ads</th><th>Total</th><th>Terapis</th><th>WA Terapis</th><th>Waktu Sesi</th><th>Status</th><th>Ket</th><th></th></tr>${listA().map((r,i)=>`<tr class="${r.id===hl?"hl":""}" data-r="${esc(r.id)}"><td>${i+1}</td><td>${esc(r.tgl)}</td><td>${esc(r.admin)}</td><td>${esc(r.nama)}</td><td>${wa(r.waPasien)}</td><td>${esc(r.domisili)}</td><td>${esc(r.ads)}</td><td>${rp(r.total)}</td><td>${esc(r.terapis)}</td><td>${wa(r.waTerapis)}</td><td>${sesiTxt(r.sesi)}</td><td><select class="tag ${esc(r.status)}" style="width:auto;color:#fff;border:0" data-f="status" data-id="${esc(r.id)}">${["Jalan","Cancel","Belum"].map(x=>`<option ${x===r.status?"selected":""} style="color:#000">${x}</option>`).join("")}</select></td><td>${esc(r.ket)}</td><td><button class="btn s" data-a="ed" data-id="${esc(r.id)}">Edit</button> <button class="btn s" data-a="dr" data-id="${esc(r.id)}">Hapus</button></td></tr>`).join("")}</table>`}
 function renderCal(){const y=calM.getFullYear(),m=calM.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),t=today();$("mt").textContent=BLN[m]+" "+y;
  let h=HARI.map(x=>`<div class="h">${x.slice(0,3)}</div>`).join("")+'<div class="h"></div>'.repeat(f);
- for(let d=1;d<=n;d++){const k=`${y}-${p2(m+1)}-${p2(d)}`,sl=S.reports.filter(r=>r.sesi&&r.sesi.slice(0,10)===k),cj=sl.filter(r=>r.status==="Jalan").length,cc=sl.filter(r=>r.status==="Cancel").length,cb=sl.length-cj-cc;h+=`<div data-d="${k}" class="${k===t?"td":""} ${k===calSel?"sel":""}">${d}${sl.length?`<small>${sl.length} sesi</small><small class="dots">${cj?`<span class="dt Jalan">${cj}</span>`:""}${cb?`<span class="dt Belum">${cb}</span>`:""}${cc?`<span class="dt Cancel">${cc}</span>`:""}</small>`:""}</div>`}
+ for(let d=1;d<=n;d++){const k=`${y}-${p2(m+1)}-${p2(d)}`,sl=S.reports.filter(r=>r.sesi&&r.sesi.slice(0,10)===k&&r.status==="Belum"),cb=sl.length;h+=`<div data-d="${k}" class="${k===t?"td":""} ${k===calSel?"sel":""}">${d}${cb?`<small>${cb} sesi belum</small><small class="dots"><span class="dt Belum">${cb}</span></small>`:""}</div>`}
  $("grid").innerHTML=h;if(calSel){const L=S.reports.filter(r=>r.sesi&&r.sesi.slice(0,10)===calSel).sort((a,b)=>a.sesi.localeCompare(b.sesi)),d=new Date(calSel+"T00:00:00");$("dt").textContent=`${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`;
  $("dl").innerHTML=L.map(r=>`<div class="rem" style="background:var(--bg);color:var(--ink);border-color:var(--line)">Tgl Invoice: <b>${esc(r.tgl)}</b> <span class="tag ${esc(r.status)}">${esc(r.status)}</span><br>Pasien: <b>${esc(r.nama)}</b> · WA ${wa(r.waPasien)}<br>Terapis: <b>${esc(r.terapis)}</b> · WA ${wa(r.waTerapis)}<br>Jadwal sesi: <b>${sesiTxt(r.sesi)}</b><div style="text-align:right"><button class="btn s" data-a="ck" data-id="${esc(r.id)}">Cek</button></div></div>`).join("")||'<small style="color:var(--mut)">Tidak ada jadwal.</small>'}
  else $("dl").innerHTML='<small style="color:var(--mut)">Klik tanggal untuk melihat jadwal sesi.</small>'}
@@ -731,5 +732,5 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset.w)t.value=n
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.dataset&&e.target.dataset.adate){e.preventDefault();absSel=e.target.dataset.adate;renderAbs();return}if(e.key==="Enter"&&e.target.id==="lp")$("lg").click();if(e.key==="Enter"&&e.target.id==="tp")$("tl").click()});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="qa"){qA=t.value;renderAdmTable();mob()}if(t.id==="qf"){qF=t.value;const y=scrollY;renderFin();const n=$("qf");n.focus();n.setSelectionRange(n.value.length,n.value.length);scrollTo(0,y);mob()}});
 if(FINPAGE){document.title="HAI GOMA - Keuangan";$("nav").style.display="none";document.querySelector("header small").firstChild.textContent="Keuangan "}
-buildForm();init();setInterval(()=>{if(tab==="dash")renderDash();if(tab==="adm"){$("arem").innerHTML=remUI();renderAdmTable()}},60000);
+if(!FINPAGE)loadLocal();buildForm();render();init();setInterval(()=>{if(tab==="dash")renderDash();if(tab==="adm"){$("arem").innerHTML=remUI();renderAdmTable()}},60000);
 </script></body></html>
