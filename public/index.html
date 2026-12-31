@@ -458,30 +458,31 @@ let absM=new Date(),absSel=today(),absAdmin="Naya";
 const absId=(d,a)=>d+"_"+a.toLowerCase();
 const absSch=(d,a)=>S.schedules.find(x=>x.id===absId(d,a));
 const absAtt=(d,a)=>S.attendance.find(x=>x.id===absId(d,a));
-const absOffCount=(a,m,y)=>S.schedules.filter(x=>x.admin===a&&x.status==="Libur"&&x.date.startsWith(y+"-"+p2(m+1))).length;
-const absOffOn=(d,a)=>{const x=absSch(d,a);return !!x&&x.status==="Libur"};
-const absPending=()=>S.schedules.filter(x=>x.status==="Menunggu ACC").sort((a,b)=>a.date.localeCompare(b.date));
+const absOffCount=(a,m,y)=>S.schedules.filter(x=>x.admin===a&&(x.status==="Libur"||(x.status==="Menunggu Pembatalan"&&x.previousStatus==="Libur"))&&x.date.startsWith(y+"-"+p2(m+1))).length;
+const absOffOn=(d,a)=>{const x=absSch(d,a);return !!x&&(x.status==="Libur"||(x.status==="Menunggu Pembatalan"&&x.previousStatus==="Libur"))};
+const absPending=()=>[];
 const absWorking=(d)=>ABS_ADMINS.filter(a=>!absOffOn(d,a));
 function absDateLabel(k){const d=new Date(k+"T00:00:00");return `${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`}
 async function absRequestOff(d,a){
  if(!d||!ABS_ADMINS.includes(a))return;
- const old=absSch(d,a);
- if(old&&old.status==="Menunggu ACC"){alert("Pengajuan libur admin ini sudah menunggu persetujuan.");return}
- if(old&&old.status==="Libur"){alert(`${a} sudah disetujui libur pada tanggal ini.`);return}
- if(a!=="Ainun"&&absOffCount(a,+d.slice(5,7)-1,+d.slice(0,4))>=5){alert(`${a} sudah mencapai maksimal 5 hari libur pada bulan ini.`);return}
- const id=absId(d,a);
- await put("schedules",{id,date:d,admin:a,status:"Menunggu ACC",requestedAt:nowTs(),updatedAt:nowTs()});
- alert(`Pengajuan libur ${a} tanggal ${d} dikirim dan menunggu ACC admin.`);
+ const old=absSch(d,a),id=absId(d,a);
+ if(old&&old.status==="Libur"){
+  if(!confirm(`Hapus status libur ${a} pada ${d} dan kembalikan menjadi bertugas?`))return;
+  await put("schedules",{...old,status:"Bertugas",removedAt:nowTs(),updatedAt:nowTs()});
+  alert(`Status libur ${a} tanggal ${d} sudah dihapus. Admin kembali bertugas.`);
+  renderAbs();return;
+ }
+ if(old&&old.status==="Menunggu ACC"){
+  await put("schedules",{...old,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()});
+  alert(`Libur ${a} tanggal ${d} langsung diaktifkan.`);
+  renderAbs();return;
+ }
+ if(a!=="Ainun"&&absOffCount(a,+d.slice(5,7)-1,+d.slice(0,4))>=5){alert(`${a} sudah mencapai maksimal 5 hari libur bulan ini.`);return}
+ await put("schedules",{id,date:d,admin:a,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()});
+ alert(`${a} ditandai libur pada ${d}. Admin lain otomatis menjadi petugas.`);
+ renderAbs();
 }
-async function absApprove(id){
- const r=S.schedules.find(x=>x.id===id&&x.status==="Menunggu ACC");if(!r)return;
- if(r.admin!=="Ainun"&&absOffCount(r.admin,+r.date.slice(5,7)-1,+r.date.slice(0,4))>=5){alert(`${r.admin} sudah mencapai maksimal 5 hari libur pada bulan ini.`);return}
- await put("schedules",{...r,status:"Libur",approvedAt:nowTs(),updatedAt:nowTs()});
-}
-async function absReject(id){
- const r=S.schedules.find(x=>x.id===id&&x.status==="Menunggu ACC");if(!r)return;
- await put("schedules",{...r,status:"Ditolak",rejectedAt:nowTs(),updatedAt:nowTs()});
-}
+async function absCancelPending(d,a){return absRequestOff(d,a)}
 async function absMarkIn(a){
  const d=today(),old=absAtt(d,a);
  if(absOffOn(d,a)){alert(`${a} sedang libur dan tidak dapat absen sebagai admin bertugas.`);return}
@@ -495,11 +496,11 @@ function renderAbs(){
  const present=todayAtt.length,head=["Min","Sen","Sel","Rab","Kam","Jum","Sab"].map(x=>`<div class="h">${x}</div>`).join("");
  let cells=head+Array(first).fill('<div class="day empty"></div>').join("");
  for(let d=1;d<=days;d++){
-  const k=monthKey+"-"+p2(d),off=ABS_ADMINS.filter(a=>absOffOn(k,a)),wait=ABS_ADMINS.filter(a=>{const x=absSch(k,a);return x&&x.status==="Menunggu ACC"}),working=ABS_ADMINS.filter(a=>!off.includes(a));
+  const k=monthKey+"-"+p2(d),off=ABS_ADMINS.filter(a=>absOffOn(k,a));
   const att=S.attendance.filter(x=>x.date===k);
   cells+=`<div class="day abs-day ${k===today()?"today":""} ${k===absSel?"selected":""} ${off.length?"has-off":""}" data-adate="${k}" role="button" tabindex="0" title="Klik untuk memilih tanggal ${k}">
    <span class="daynum">${d}</span>
-   ${ABS_ADMINS.map(a=>off.includes(a)?`<span class="abs-chip abs-off">${a} · LIBUR</span>`:wait.includes(a)?`<span class="abs-chip abs-wait">${a} · Menunggu ACC</span>`:`<span class="abs-chip abs-work">${a} · Bertugas</span>`).join("")}
+   ${ABS_ADMINS.map(a=>off.includes(a)?`<span class="abs-chip abs-off">${a} · LIBUR</span>`:`<span class="abs-chip abs-work">${a} · Bertugas</span>`).join("")}
    ${att.length?`<span class="abs-chip abs-done">✓ ${att.map(x=>esc(x.admin)).join(", ")} masuk</span>`:""}
   </div>`;
  }
@@ -508,26 +509,22 @@ function renderAbs(){
  const selectedRequests=ABS_ADMINS.filter(a=>{const x=absSch(absSel,a);return x&&x.status==="Menunggu ACC"});
  const working=absWorking(absSel);
  const todayWorking=absWorking(today());
- const requestRows=pending.length?pending.map(r=>`<div class="abs-request-row"><div><b>${esc(r.admin)}</b><small>${esc(absDateLabel(r.date))}</small><span class="abs-pending-pill">Menunggu ACC</span></div><div class="abs-request-actions"><button class="btn s" data-abs-approve="${esc(r.id)}">✓ ACC</button><button class="btn s danger" data-abs-reject="${esc(r.id)}">Tolak</button></div></div>`).join(""):'<div class="abs-note">Tidak ada pengajuan libur yang menunggu persetujuan.</div>';
+ const requestRows=pending.length?pending.map(r=>{const cancel=r.status==="Menunggu Pembatalan";return `<div class="abs-request-row"><div><b>${esc(r.admin)}</b><small>${esc(absDateLabel(r.date))}</small><span class="abs-pending-pill">${cancel?"Menunggu ACC pembatalan":"Menunggu ACC libur"}</span></div><div class="abs-request-actions"><button class="btn s" data-abs-approve="${esc(r.id)}">${cancel?"✓ ACC kembali bertugas":"✓ ACC libur"}</button><button class="btn s danger" data-abs-reject="${esc(r.id)}">${cancel?"Tolak pembatalan":"Tolak libur"}</button></div></div>`}).join(""):'<div class="abs-note">Tidak ada pengajuan atau pembatalan libur yang menunggu persetujuan.</div>';
  const attendanceRows=ABS_ADMINS.map(a=>{
   const off=absOffOn(today(),a),att=absAtt(today(),a);
   return `<div class="abs-att-row"><div><b>${esc(a)}</b><small>${off?"Libur disetujui":att?`Masuk pukul ${esc(att.time.slice(11,16))}`:"Belum absen masuk"}</small></div><span class="abs-att-status ${off?"off":att?"done":"waiting"}">${off?"LIBUR":att?"✓ MASUK":"BELUM MASUK"}</span><button class="btn s" data-abs-check="${esc(a)}" ${off||att?"disabled":""}>${att?"Sudah absen":off?"Libur":"✓ Absen masuk"}</button></div>`;
  }).join("");
  const selectedRows=ABS_ADMINS.map(a=>{
   const off=absOffOn(absSel,a),att=absAtt(absSel,a),req=absSch(absSel,a);
-  return `<div class="abs-detail-person ${off?"is-off":""}"><b>${esc(a)}</b><span>${off?"🔴 Libur disetujui":req&&req.status==="Menunggu ACC"?"🟠 Menunggu ACC":"🟢 Bertugas"}</span><small>${att?`✓ Masuk ${esc(att.time.slice(11,16))}`:"Belum absen masuk"}</small></div>`;
+  return `<div class="abs-detail-person ${off?"is-off":""}"><b>${esc(a)}</b><span>${off?"🔴 Libur":"🟢 Bertugas"}</span><small>${att?`✓ Masuk ${esc(att.time.slice(11,16))}`:"Belum absen masuk"}</small></div>`;
  }).join("");
  el.innerHTML=`
- <div class="abs-head" style="margin-bottom:12px"><div><h3 style="color:var(--pri);margin:0">👥 Absensi & Jadwal Admin</h3><small style="color:var(--mut)">Klik tanggal untuk melihat jadwal, ajukan libur, dan pantau absensi.</small></div><span class="tag Jalan">● Sistem aktif</span></div>
- <div class="card abs-approval-card">
-  <div class="abs-head"><div><h3 style="margin:0">📩 Pengajuan Libur · Menunggu ACC</h3><small style="color:var(--mut)">Jadwal baru berubah setelah pengajuan disetujui.</small></div><span class="abs-count">${pending.length} pengajuan</span></div>
-  <div class="abs-request-list">${requestRows}</div>
- </div>
+ <div class="abs-head" style="margin-bottom:12px"><div><h3 style="color:var(--pri);margin:0">👥 Absensi & Jadwal Admin</h3><small style="color:var(--mut)">Semua admin dapat mengatur libur langsung melalui kalender.</small></div><span class="tag Jalan">● Sistem aktif</span></div>
  <div class="card">
   <div class="abs-head"><h3 style="margin:0">🗓️ Kalender Libur & Jadwal Admin</h3><div class="abs-action"><button class="btn s" id="absPrev">◀</button><b>${BLN[m]} ${y}</b><button class="btn s" id="absNext">▶</button><button class="btn s" id="absToday">Hari ini</button></div></div>
-  <small style="color:var(--mut)">Klik tanggal untuk memilih hari. Tanggal libur yang sudah di-ACC ditandai merah.</small>
+  <small style="color:var(--mut)">Klik tanggal untuk memilih hari. Klik tanggal, pilih nama admin, lalu tandai libur atau hapus status libur. Perubahan langsung tersimpan.</small>
   <div class="abs-cal" style="margin-top:12px">${cells}</div>
-  <div class="abs-legend"><span><i style="background:#e3f2e8"></i>Bertugas</span><span><i style="background:#ef7777"></i>Libur disetujui</span><span><i style="background:#f7dfad"></i>Menunggu ACC</span><span><i style="background:#d9eee3"></i>Sudah absen</span></div>
+  <div class="abs-legend"><span><i style="background:#e3f2e8"></i>Bertugas</span><span><i style="background:#ef7777"></i>Libur disetujui</span><span><i style="background:#d9eee3"></i>Sudah absen</span></div>
  </div>
  <div class="grid g2">
   <div class="card">
@@ -535,9 +532,9 @@ function renderAbs(){
    <div class="abs-detail-list">${selectedRows}</div>
    <div class="abs-note" style="margin-top:12px">Admin yang libur ditandai merah. Admin lainnya otomatis menjadi admin bertugas pada tanggal tersebut.</div>
    <div class="abs-request-form">
-    <label>Ajukan libur untuk tanggal ini</label>
-    <div class="abs-request-controls"><select id="absRequestAdmin">${ABS_ADMINS.map(a=>`<option>${a}</option>`).join("")}</select><button class="btn" id="absRequest">Ajukan Libur</button></div>
-    ${selectedRequests.length?`<small>Pengajuan menunggu ACC: ${selectedRequests.join(", ")}</small>`:""}
+    <label>Atur libur admin pada tanggal ini</label>
+    <div class="abs-request-controls"><select id="absRequestAdmin">${ABS_ADMINS.map(a=>`<option>${a}</option>`).join("")}</select><button class="btn" id="absRequest">Tandai Libur</button><button class="btn s danger" id="absCancelPending">Hapus Status Libur</button></div>
+    <small id="absActionHint">Pilih admin lalu klik tombol. Perubahan langsung berlaku dan tercatat dalam rekap tanggal libur.</small>
    </div>
   </div>
   <div class="card">
@@ -550,7 +547,19 @@ function renderAbs(){
   <div class="tw"><table><tr><th>Admin</th><th>Hari Bertugas</th><th>Hari Libur</th><th>Absensi Masuk</th><th>Kehadiran</th></tr>
   ${ABS_ADMINS.map(a=>{const off=S.schedules.filter(x=>x.admin===a&&x.status==="Libur"&&x.date.startsWith(monthKey)).length,att=S.attendance.filter(x=>x.admin===a&&x.date.startsWith(monthKey)).length,work=days-off;return `<tr><td><b>${a}</b></td><td>${work}</td><td>${off}</td><td>${att}</td><td>${work?Math.round(att/work*100):0}%</td></tr>`}).join("")}
   </table></div>
+  <h4 style="margin:14px 0 8px;color:var(--pri)">Tanggal Libur Admin</h4>
+  <div class="abs-detail-list">${ABS_ADMINS.map(a=>{const dates=S.schedules.filter(x=>x.admin===a&&x.status==="Libur"&&x.date.startsWith(monthKey)).map(x=>+x.date.slice(8,10)).sort((x,y)=>x-y);return `<div class="abs-detail-person ${dates.length?"is-off":""}"><b>${a}</b><span>${dates.length?dates.map(d=>p2(d)).join(", "):"Belum ada jadwal libur"}</span><small>${dates.length} hari libur bulan ini</small></div>`}).join("")}</div>
  </div>`;
+ const chosen=$("absRequestAdmin")?.value||"Naya",chosenSch=absSch(absSel,chosen),action=$("absRequest"),cancel=$("absCancelPending"),hint=$("absActionHint");
+ if(chosenSch&&chosenSch.status==="Libur"){
+  action.textContent="Tandai Libur";action.disabled=true;
+  cancel.disabled=false;cancel.textContent="Hapus Status Libur";
+  hint.textContent=`${chosen} sedang libur pada tanggal ini. Klik Hapus Status Libur jika ingin memindahkan libur ke tanggal lain.`;
+ }else{
+  action.textContent="Tandai Libur";action.disabled=false;
+  cancel.disabled=true;cancel.textContent="Hapus Status Libur";
+  hint.textContent=`${chosen} akan ditandai libur pada ${absSel}. Admin lainnya otomatis bertugas.`;
+ }
 }
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const t=e.target,a=t.dataset.a,id=t.dataset.id;
@@ -559,6 +568,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.dataset.a,id=t.datase
  if(t.dataset.d){calSel=t.dataset.d;renderCal();return}
   const ad=t.closest&&t.closest("[data-adate]");if(ad){absSel=ad.dataset.adate;renderAbs();return}
   if(t.id==="absRequest"){absRequestOff(absSel,$("absRequestAdmin").value);return}
+  if(t.id==="absCancelPending"){absCancelPending(absSel,$("absRequestAdmin").value);return}
   if(t.dataset.absApprove){absApprove(t.dataset.absApprove);return}
   if(t.dataset.absReject){absReject(t.dataset.absReject);return}
   if(t.dataset.absCheck){absMarkIn(t.dataset.absCheck);return}
@@ -581,7 +591,7 @@ document.addEventListener("click",e=>{const t=e.target,a=t.dataset.a,id=t.datase
   case"ia":{const j=num($("ij").value);if(!j||!$("it").value)return;if(addBusy)return;fixPer($("it").value);addBusy=true;put("inc",{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),tgl:$("it").value,ket:$("ik").value.trim(),jumlah:j,rek:$("ir").value,bukti:pendImgI,ts:nowTs()}).then(ok=>{addBusy=false;if(ok){pendImgI="";clearDraft("in")}})}break;case"ea":{const j=num($("ej").value);if(!j||!$("et").value)return;if(addBusy)return;fixPer($("et").value);addBusy=true;put("exp",{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),tgl:$("et").value,ket:$("ek").value.trim(),jumlah:j,rek:$("er").value,bukti:pendImg,ts:nowTs()}).then(ok=>{addBusy=false;if(ok){pendImg="";clearDraft("out")}})}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.w)t.value=nw(t.value);if(t.dataset.m)t.value=t.value.trim()?rp(num(t.value)):"";if(t.id==="if"){const f=t.files[0];if(f)shrink(f).then(u=>{pendImgI=u;$("ifs").textContent="✓ Bukti siap diupload"}).catch(()=>alert("Gagal membaca gambar"));else{pendImgI="";$("ifs").textContent=""}return}
  if(t.id==="ef"){const f=t.files[0];if(f)shrink(f).then(u=>{pendImg=u;$("efs").textContent="✓ Bukti siap diupload"}).catch(()=>alert("Gagal membaca gambar"));else{pendImg="";$("efs").textContent=""}return}
- if(t.id==="absAdmin"){absAdmin=t.value;renderAbs();return}if(t.hasAttribute("data-as")){statusA=t.value;renderAdmTable();mob();return}if(t.id==="cashType"){cashType=t.value;renderFin();return}if(t.dataset.finper){perF[t.dataset.finper]=t.value;renderFin();return}if(t.dataset.c){perC[t.dataset.c]=t.value;render()}if(t.dataset.q){perA[t.dataset.q]=t.value;render()}if(t.dataset.p){per[t.dataset.p]=t.value;render()}
+ if(t.id==="absAdmin"){absAdmin=t.value;renderAbs();return}if(t.id==="absRequestAdmin"){renderAbs();return}if(t.hasAttribute("data-as")){statusA=t.value;renderAdmTable();mob();return}if(t.id==="cashType"){cashType=t.value;renderFin();return}if(t.dataset.finper){perF[t.dataset.finper]=t.value;renderFin();return}if(t.dataset.c){perC[t.dataset.c]=t.value;render()}if(t.dataset.q){perA[t.dataset.q]=t.value;render()}if(t.dataset.p){per[t.dataset.p]=t.value;render()}
  if(t.dataset.f){const r=S.reports.find(x=>x.id==t.dataset.id);if(r){const nr={...r,[t.dataset.f]:["pemasukan","total"].includes(t.dataset.f)?num(t.value):["waPasien","waTerapis"].includes(t.dataset.f)?nw(t.value):t.value};if(t.dataset.f==="status"&&nr.status==="Jalan"&&r.status!=="Jalan")nr.tsJalan=nowTs();put("reports",nr)}}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.dataset&&e.target.dataset.adate){e.preventDefault();absSel=e.target.dataset.adate;renderAbs();return}if(e.key==="Enter"&&e.target.id==="lp")$("lg").click();if(e.key==="Enter"&&e.target.id==="tp")$("tl").click()});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="qa"){qA=t.value;renderAdmTable();mob()}if(t.id==="qf"){qF=t.value;const y=scrollY;renderFin();const n=$("qf");n.focus();n.setSelectionRange(n.value.length,n.value.length);scrollTo(0,y);mob()}});
