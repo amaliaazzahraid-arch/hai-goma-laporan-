@@ -462,6 +462,12 @@ async function handleApi(req, env, url) {
       +url.searchParams.get("since") || 0
     );
 
+    // Halaman berikutnya (dikirim oleh index.html)
+    const offset = Math.max(
+      0,
+      Math.floor(+url.searchParams.get("offset") || 0)
+    );
+
     const cols = Object.keys(COLS).filter(
       c =>
         COLS[c] === "team" ||
@@ -477,10 +483,10 @@ async function handleApi(req, env, url) {
        FROM docs
        WHERE updated_at>=?
        AND col IN (${ph})
-       ORDER BY updated_at
-       LIMIT ${SYNC_LIMIT}`
+       ORDER BY updated_at, col, id
+       LIMIT ${SYNC_LIMIT} OFFSET ?`
     )
-      .bind(since, ...cols)
+      .bind(since, ...cols, offset)
       .all();
 
     let rows = rs.results || [];
